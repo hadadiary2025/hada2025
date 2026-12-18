@@ -160,7 +160,7 @@ let pw = '', students = [];
 const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}} };
 
 async function call(action, extra = {}) {
-  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json','apikey':ANON,'x-app-password':pw}, body: JSON.stringify({action, ...extra}) });
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json','apikey':ANON,'x-app-password':encodeURIComponent(pw.trim())}, body: JSON.stringify({action, ...extra}) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { lock(); throw new Error(d.error || '비밀번호가 맞지 않습니다'); }
   if (!r.ok && !('ok' in d)) throw new Error(d.error || ('오류 ' + r.status));
@@ -221,9 +221,9 @@ async function unlock(p, msgEl) {
     $('login').hidden = true; $('nav').hidden = false; show('send');
     const w = $('cfgWarn');
     if (d.missing?.length) { w.hidden = false; w.textContent = 'Supabase Secrets에 아직 설정되지 않은 값이 있어요: ' + d.missing.join(', '); } else w.hidden = true;
-    await loadStudents();
-    return true;
   } catch (e) { pw = ''; if (msgEl) say(msgEl, e.message, 'bad'); return false; }
+  try { await loadStudents(); } catch (e) { say($('sendMsg'), '학생 명단을 불러오지 못했어요: ' + e.message, 'bad'); }
+  return true;
 }
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
