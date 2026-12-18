@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하다 수학학원 · 일일 학습보고서 발송</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#191b1f;--mute:#6b7280;--line:#e3e5ea;--brand:#3b4cca;--kakao:#fee500;--chat:#b2c7da;--ok:#0f8a4a;--bad:#d33b2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--brand);color:#fff}
+header .in{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header small{opacity:.8}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+nav button.on{background:#fff;color:var(--brand);font-weight:700}
+</style>
+<header><div class="in">
+  <div><h1>일일 학습보고서 알림톡</h1><small>하다 수학학원 · 솔라피 발송</small></div>
+  <nav id="nav" hidden>
+    <button data-v="send" class="on">발송</button>
+    <button data-v="students">학생 명단</button>
+    <button data-v="logs">발송 기록</button>
+    <button id="logout">잠금</button>
+  </nav>
+</div></header>
+
+<style>
+main{max-width:1180px;margin:auto;padding:24px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid #cfd3db;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9aa6f5;outline-offset:1px}
+.btn{border:0;border-radius:10px;padding:12px 18px;min-height:46px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+.btn.k{background:var(--kakao);color:#191919}
+.btn.ghost{background:#eef0f6;color:var(--ink)}
+.btn.red{background:#fbe9e7;color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin-top:12px;font-size:14px;min-height:1.4em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 160px}
+.hint{color:var(--mute);font-size:13px}
+</style>
+<main>
+
+<section id="login" class="card" style="max-width:420px;margin:40px auto">
+  <h2 style="margin:0 0 4px;font-size:22px">잠금 해제</h2>
+  <p class="hint" style="margin:0">Supabase에 설정한 APP_PASSWORD를 입력하세요.</p>
+  <form id="loginForm">
+    <label for="pw">앱 비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="remember" type="checkbox" style="width:auto"> 이 PC에서 기억하기</label>
+    <button class="btn" style="width:100%;margin-top:14px">열기</button>
+  </form>
+  <div id="loginMsg" class="msg"></div>
+</section>
+
+<style>
+#send{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){#send{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--chat);border-radius:16px;padding:18px 16px 22px;position:sticky;top:16px}
+.phone .date{text-align:center;font-size:12px;color:#3d4a57;margin-bottom:12px}
+.bubble{background:#fff;border-radius:6px 14px 14px 14px;overflow:hidden;max-width:290px;margin-left:44px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bubble .top{background:var(--kakao);padding:8px 12px;font-size:13px;font-weight:500}
+.bubble .body{padding:12px 12px 14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.bubble .t1{color:#777;font-size:12px}.bubble .t2{font-size:17px;font-weight:700;padding-bottom:8px;border-bottom:1px solid #eee;margin-bottom:10px}
+.bubble mark{background:#fff4b8;color:inherit;border-radius:3px}
+.chname{margin-left:44px;font-size:12px;color:#3d4a57;margin-bottom:4px}
+.warn{background:#fff7e0;border:1px solid #f2d27a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+<section id="send" hidden>
+  <div class="card">
+    <div id="cfgWarn" class="warn" hidden></div>
+    <div class="row">
+      <div><label for="stu">학생 선택</label><select id="stu"><option value="">직접 입력</option></select></div>
+      <div><label for="to">받는 번호 (학부모)</label><input id="to" inputmode="tel" placeholder="010-0000-0000"></div>
+    </div>
+    <div class="row">
+      <div><label for="v_name">학생이름</label><input id="v_name"></div>
+      <div><label for="v_date">수업일</label><input id="v_date"></div>
+    </div>
+    <label for="v_status">학습현황</label><textarea id="v_status" placeholder="예) 중2 일차함수 그래프 개념 + 유제 12문항"></textarea>
+    <label for="v_hw">과제</label><textarea id="v_hw" placeholder="예) 쎈 B단계 p.84~87"></textarea>
+    <label for="v_test">테스트</label><textarea id="v_test" placeholder="예) 단원 확인 테스트 18/20"></textarea>
+    <label for="v_note">학습 특이사항</label><textarea id="v_note" placeholder="예) 집중도 좋음. 부호 실수 주의"></textarea>
+    <p class="hint">빈 칸은 '-'로 보내집니다.</p>
+    <div class="row" style="margin-top:6px">
+      <button id="sendBtn" class="btn k" type="button">알림톡 보내기</button>
+      <button id="clearBtn" class="btn ghost" type="button">내용 비우기</button>
+    </div>
+    <div id="confirm" class="warn" hidden style="margin-top:14px">
+      <div id="confirmText"></div>
+      <div class="row" style="margin-top:10px"><button id="yes" class="btn k" type="button">네, 보냅니다</button><button id="no" class="btn ghost" type="button">취소</button></div>
+    </div>
+    <div id="sendMsg" class="msg"></div>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="date" id="pvDate"></div>
+      <div class="chname">하다 수학학원</div>
+      <div class="bubble">
+        <div class="top">알림톡 도착</div>
+        <div class="body" id="pv"></div>
+      </div>
+    </div>
+    <p class="hint" style="text-align:center">미리보기는 실제 화면과 조금 다를 수 있어요.</p>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td .btn{padding:6px 12px;min-height:36px;font-size:14px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:#e3f5ea;color:var(--ok)}.pill.bad{background:#fbe9e7;color:var(--bad)}
+.scroll{overflow-x:auto}
+</style>
+<section id="students" class="card" hidden>
+  <h2 style="margin:0;font-size:20px">학생 명단</h2>
+  <form id="stuForm" class="row">
+    <input type="hidden" id="s_id">
+    <div><label for="s_name">학생 이름</label><input id="s_name" required></div>
+    <div><label for="s_phone">학부모 번호</label><input id="s_phone" inputmode="tel" required></div>
+    <div><label for="s_memo">메모 (반/학년)</label><input id="s_memo"></div>
+    <div style="flex:0 0 auto;display:flex;gap:8px"><button class="btn" id="s_save">추가</button><button class="btn ghost" type="button" id="s_cancel" hidden>취소</button></div>
+  </form>
+  <div id="stuMsg" class="msg"></div>
+  <div class="scroll"><table><thead><tr><th>이름</th><th>학부모 번호</th><th>메모</th><th></th></tr></thead><tbody id="stuRows"></tbody></table></div>
+</section>
+
+<section id="logs" class="card" hidden>
+  <div class="row" style="align-items:center"><h2 style="margin:0;font-size:20px">최근 발송 기록 (50건)</h2><button id="reloadLogs" class="btn ghost" style="flex:0 0 auto">새로고침</button></div>
+  <p class="hint">'접수'는 솔라피가 요청을 받았다는 뜻이에요. 최종 도달 여부는 솔라피 콘솔의 발송 내역에서 확인하세요.</p>
+  <div class="scroll"><table><thead><tr><th>시간</th><th>학생</th><th>번호</th><th>상태</th><th>사유</th></tr></thead><tbody id="logRows"></tbody></table></div>
+</section>
+
+</main>
+
+<script>
+{
+const API = 'https://odedppyffclipttbncne.supabase.co/functions/v1/alimtalk';
+const ANON = 'sb_publishable_qsjbbZO2s7SoJrA1PezYrA_WyNVpyG_';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtPhone = p => String(p||'').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+let pw = '', students = [];
+const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}} };
+
+async function call(action, extra = {}) {
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json','apikey':ANON,'x-app-password':pw}, body: JSON.stringify({action, ...extra}) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { lock(); throw new Error(d.error || '비밀번호가 맞지 않습니다'); }
+  if (!r.ok && !('ok' in d)) throw new Error(d.error || ('오류 ' + r.status));
+  return d;
+}
+function say(el, text, kind) { el.textContent = text; el.className = 'msg ' + (kind || ''); }
+
+// 날짜
+const today = new Date();
+const DOW = '일월화수목금토';
+const dateLabel = d => `${d.getMonth()+1}월 ${d.getDate()}일(${DOW[d.getDay()]})`;
+$('v_date').value = dateLabel(today);
+$('pvDate').textContent = `${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일`;
+
+// 미리보기
+const F = { 학생이름:'v_name', 수업일:'v_date', 학습현황:'v_status', 과제:'v_hw', 테스트:'v_test', 특이사항:'v_note' };
+const val = k => $(F[k]).value.trim();
+const V = k => `<mark>${esc(val(k) || '-')}</mark>`;
+function preview() {
+  $('pv').innerHTML =
+`<div class="t1">하다 수학학원</div><div class="t2">일일 학습보고서</div>${V('학생이름')} 학생
+
+📅 수업일:
+${V('수업일')}
+
+📖 학습현황
+${V('학습현황')}
+
+📋 과제
+${V('과제')}
+
+📝 테스트
+${V('테스트')}
+
+📢 학습 특이사항
+${V('특이사항')}
+
+📞 학습문의 : 010-3726-1231`;
+}
+document.addEventListener('input', e => { if (Object.values(F).includes(e.target.id)) preview(); });
+preview();
+
+// 화면 전환
+function show(v) {
+  for (const s of ['send','students','logs']) $(s).hidden = s !== v;
+  for (const b of document.querySelectorAll('#nav button[data-v]')) b.classList.toggle('on', b.dataset.v === v);
+  if (v === 'logs') loadLogs();
+}
+$('nav').addEventListener('click', e => { const v = e.target.dataset?.v; if (v) show(v); });
+
+// 로그인
+function lock() { pw = ''; store.set('hada_pw', null); $('login').hidden = false; $('nav').hidden = true; for (const s of ['send','students','logs']) $(s).hidden = true; }
+$('logout').onclick = lock;
+async function unlock(p, msgEl) {
+  pw = p;
+  try {
+    const d = await call('ping');
+    $('login').hidden = true; $('nav').hidden = false; show('send');
+    const w = $('cfgWarn');
+    if (d.missing?.length) { w.hidden = false; w.textContent = 'Supabase Secrets에 아직 설정되지 않은 값이 있어요: ' + d.missing.join(', '); } else w.hidden = true;
+    await loadStudents();
+    return true;
+  } catch (e) { pw = ''; if (msgEl) say(msgEl, e.message, 'bad'); return false; }
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  say($('loginMsg'), '확인 중…');
+  const p = $('pw').value;
+  if (await unlock(p, $('loginMsg'))) { if ($('remember').checked) store.set('hada_pw', p); $('pw').value=''; say($('loginMsg'), ''); }
+});
+const saved = store.get('hada_pw');
+if (saved) unlock(saved, $('loginMsg'));
+
+// 학생
+async function loadStudents() {
+  const d = await call('listStudents'); students = d.students || [];
+  $('stu').innerHTML = '<option value="">직접 입력</option>' + students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.memo ? ' · ' + esc(s.memo) : ''}</option>`).join('');
+  $('stuRows').innerHTML = students.length ? students.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(fmtPhone(s.parent_phone))}</td><td>${esc(s.memo||'')}</td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn ghost" data-edit="${esc(s.id)}">수정</button> <button class="btn red" data-del="${esc(s.id)}">삭제</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="hint">아직 등록된 학생이 없어요. 위에서 추가하세요.</td></tr>';
+}
+$('stu').addEventListener('change', () => {
+  const s = students.find(x => x.id === $('stu').value);
+  if (s) { $('v_name').value = s.name; $('to').value = fmtPhone(s.parent_phone); preview(); }
+});
+function resetStuForm() { $('s_id').value=''; $('stuForm').reset(); $('s_save').textContent='추가'; $('s_cancel').hidden = true; }
+$('s_cancel').onclick = resetStuForm;
+$('stuForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await call('saveStudent', { student: { id: $('s_id').value || undefined, name: $('s_name').value, parent_phone: $('s_phone').value, memo: $('s_memo').value } });
+    say($('stuMsg'), '저장했어요.', 'ok'); resetStuForm(); await loadStudents();
+  } catch (err) { say($('stuMsg'), err.message, 'bad'); }
+});
+$('stuRows').addEventListener('click', async e => {
+  const ed = e.target.dataset.edit, del = e.target.dataset.del;
+  if (ed) { const s = students.find(x => x.id === ed); $('s_id').value=s.id; $('s_name').value=s.name; $('s_phone').value=fmtPhone(s.parent_phone); $('s_memo').value=s.memo||''; $('s_save').textContent='수정 저장'; $('s_cancel').hidden=false; $('s_name').focus(); }
+  if (del) {
+    const s = students.find(x => x.id === del);
+    if (e.target.dataset.sure !== '1') { e.target.dataset.sure='1'; e.target.textContent='정말 삭제?'; return; }
+    try { await call('deleteStudent', { id: del }); say($('stuMsg'), `${s.name} 학생을 삭제했어요.`, 'ok'); await loadStudents(); } catch (err) { say($('stuMsg'), err.message, 'bad'); }
+  }
+});
+
+// 발송
+$('clearBtn').onclick = () => { for (const k of ['v_status','v_hw','v_test','v_note']) $(k).value=''; preview(); };
+$('sendBtn').onclick = () => {
+  const to = $('to').value.replace(/\D/g,'');
+  if (!val('학생이름')) return say($('sendMsg'), '학생이름을 입력하세요.', 'bad');
+  if (to.length < 10) return say($('sendMsg'), '받는 번호를 확인하세요.', 'bad');
+  say($('sendMsg'), '');
+  $('confirmText').textContent = `${val('학생이름')} 학생 보고서를 ${fmtPhone(to)} 번호로 보낼까요?`;
+  $('confirm').hidden = false; $('yes').focus();
+};
+$('no').onclick = () => { $('confirm').hidden = true; };
+$('yes').onclick = async () => {
+  $('confirm').hidden = true; $('sendBtn').disabled = true; say($('sendMsg'), '보내는 중…');
+  const variables = {}; for (const k in F) variables[k] = val(k);
+  try {
+    const d = await call('send', { to: $('to').value, variables, studentId: $('stu').value || null });
+    if (d.ok) { say($('sendMsg'), `✓ ${val('학생이름')} 학생 보고서가 접수됐어요.`, 'ok'); $('clearBtn').click(); }
+    else say($('sendMsg'), '발송 실패: ' + (d.reason || '알 수 없는 오류'), 'bad');
+  } catch (err) { say($('sendMsg'), err.message, 'bad'); }
+  $('sendBtn').disabled = false;
+};
+
+// 기록
+async function loadLogs() {
+  try {
+    const d = await call('logs');
+    $('logRows').innerHTML = (d.logs||[]).map(l => {
+      const t = new Date(l.created_at);
+      const reason = l.result?.failedMessageList?.[0]?.statusMessage || l.result?.errorMessage || '';
+      return `<tr><td style="white-space:nowrap">${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</td>
+      <td>${esc(l.student_name)}</td><td>${esc(fmtPhone(l.to_phone))}</td>
+      <td><span class="pill ${l.status==='접수'?'ok':'bad'}">${esc(l.status)}</span></td><td class="hint">${esc(reason)}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="hint">아직 기록이 없어요.</td></tr>';
+  } catch (err) { $('logRows').innerHTML = `<tr><td colspan="5" class="hint">${esc(err.message)}</td></tr>`; }
+}
+$('reloadLogs').onclick = loadLogs;
+}
+</script>
+</body>
+</html>
